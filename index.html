@@ -263,12 +263,12 @@ main{padding:18px 36px 48px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
 
 /* ===== Versão 3: novos componentes ===== */
-:root{--w:255,255,255;--k:22,24,40;--g:243,244,247;--ov:236,239,245;--paper:#fff;--text:#3E414B;--rail:#E9EBF0;--ok:#0F8A63;--t1:255,170,215;--t2:110,220,230;--row:32px;--foot:64px}
+:root{--w:255,255,255;--k:22,24,40;--g:243,244,247;--ov:236,239,245;--paper:#fff;--text:#3E414B;--rail:#E9EBF0;--ok:#0F8A63;--t1:255,170,215;--t2:110,220,230;--row:32px;--veil:233,235,241}
 [data-tint=areia]{--t1:255,205,140;--t2:255,170,150}
 [data-tint=menta]{--t1:170,235,190;--t2:120,205,235}
 [data-tint=lilas]{--t1:200,170,255;--t2:255,175,215}
 [data-tint=neutro]{--t1:210,214,224;--t2:210,214,224}
-[data-mode=dark]{color-scheme:dark;--ink:#F1F2F6;--ink2:#A2A6B6;--ink3:#777C8E;--w:44,47,61;--k:255,255,255;--g:27,29,38;--ov:10,11,16;--paper:#15161C;--text:#C9CCD8;--rail:#2B2E3B;--blue:#93A3FF;--red:#FF4D6D;--ok:#3CCB97;
+[data-mode=dark]{color-scheme:dark;--ink:#F1F2F6;--ink2:#A2A6B6;--ink3:#777C8E;--w:44,47,61;--k:255,255,255;--g:27,29,38;--ov:10,11,16;--paper:#15161C;--text:#C9CCD8;--rail:#2B2E3B;--veil:24,26,34;--blue:#93A3FF;--red:#FF4D6D;--ok:#3CCB97;
   --glow:0 34px 70px -34px rgba(0,0,0,.8),-26px -14px 60px -44px rgba(var(--t1),.5),26px 22px 60px -44px rgba(var(--t2),.5)}
 html[data-mode=dark]{background:#101117}
 [data-mode=dark] body{background:radial-gradient(40% 34% at 92% 4%,rgba(var(--t1),.13),transparent 70%),radial-gradient(36% 32% at 4% 98%,rgba(var(--t2),.11),transparent 70%),linear-gradient(180deg,#171820,#0F1015);background-attachment:fixed}
@@ -361,8 +361,36 @@ button:disabled{opacity:.35;cursor:default}
 .foot{display:flex;align-items:center;gap:14px;padding:11px 14px 11px 18px;border-top:1px solid var(--line)}
 .mini{position:relative;flex:1;min-width:120px;height:42px;border-radius:14px;overflow:hidden;background:rgba(var(--k),.045);cursor:pointer;touch-action:none}
 .mini canvas{position:absolute;inset:0;width:100%;height:100%}
-.mini .win{position:absolute;top:0;bottom:0;min-width:10px;border-radius:11px;background:rgba(var(--w),.55);box-shadow:inset 0 0 0 2px var(--ink);cursor:grab;mix-blend-mode:normal;opacity:.75}
-.mini .win:active{cursor:grabbing}
+/* o véu cobre o que está fora da janela; a parte visível fica limpa */
+.mini .win{position:absolute;top:0;bottom:0;border-radius:12px;cursor:grab;box-shadow:0 0 0 2000px rgba(var(--veil),.6);transition:border-radius .2s}
+.mini .win::before{content:"";position:absolute;inset:0;border-radius:inherit;border:1.5px solid color-mix(in srgb,var(--ink) 55%,transparent);background:linear-gradient(180deg,rgba(var(--w),.35),rgba(var(--w),0) 55%);box-shadow:inset 0 0 0 1.5px rgba(var(--w),.8);transition:border-color .2s;pointer-events:none}
+.mini:hover .win::before,.mini.drag .win::before{border-color:var(--ink)}
+.mini .e{position:absolute;top:0;bottom:0;width:16px;cursor:ew-resize}
+.mini .e.a{left:-4px}.mini .e.b{right:-4px}
+.mini .e::after{content:"";position:absolute;top:50%;width:4px;height:16px;margin-top:-8px;border-radius:2px;background:var(--ink);opacity:.5;transition:height .2s,margin .2s,opacity .2s}
+.mini .e.a::after{left:9px}.mini .e.b::after{right:9px}
+.mini .e:hover::after,.mini.drag .e::after{height:22px;margin-top:-11px;opacity:1}
+.mini .win.full .e.a{left:0}.mini .win.full .e.b{right:0}
+.mini .win.small{border-radius:6px}
+.mini .win.small .e{display:none}
+/* janela estreita demais para uma moldura: vira uma lente de vidro, com o ponto exato marcado em cima e embaixo */
+.mini .win.tiny{border-radius:10px}
+.mini .win.tiny::before{inset:0 auto 0 50%;width:22px;margin-left:-11px;border-radius:10px}
+.mini .win.tiny::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:linear-gradient(var(--ink) 0 5px,transparent 5px calc(100% - 5px),var(--ink) calc(100% - 5px));pointer-events:none}
+.mini .win.tiny .e{display:block;width:auto;left:-12px;right:-12px;cursor:grab;pointer-events:auto}
+.mini .win.tiny .e::after,.mini .win.tiny .e.b{display:none}
+.mini.drag,.mini.drag *{cursor:grabbing!important}
+.mini.drag.size,.mini.drag.size *{cursor:ew-resize!important}
+
+.logo{display:block;width:44px;height:44px;margin:-3px;padding:3px;border-radius:14px;transition:background .2s}
+.logo svg{display:block;overflow:visible}
+.logo:hover{background:rgba(var(--k),.05)}
+.logo circle{transition:transform .45s cubic-bezier(.3,1.7,.5,1)}
+.logo:hover svg>circle:nth-of-type(1){transform:translate(-1.5px,-1.5px)}
+.logo:hover svg>circle:nth-of-type(2){transform:translate(2px,1.5px)}
+.logo:hover svg>circle:nth-of-type(3){transform:translate(2px,-2px)}
+.logo:hover svg>circle:nth-of-type(4){transform:translate(-2px,2px)}
+.logo:active svg{transform:scale(.93)}
 .span-btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:20px;font-size:13px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .span-btn:hover{background:rgba(var(--k),.06)}
 .span-btn::after{content:"";width:6px;height:6px;margin-top:-3px;border:solid var(--ink3);border-width:0 2px 2px 0;transform:rotate(45deg)}
@@ -485,13 +513,13 @@ button:disabled{opacity:.35;cursor:default}
   </div>
   <div class="title-row">
     <div class="brand">
-      <svg class="logo" width="38" height="38" viewBox="0 0 38 38" aria-hidden="true">
+      <button class="logo" id="home" type="button" title="Voltar à visão de abertura" aria-label="Voltar à visão de abertura"><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true">
         <defs><pattern id="ht" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#16161A"/></pattern></defs>
         <circle cx="13" cy="14" r="10" fill="#F2163E"/>
         <circle cx="25" cy="22" r="10" fill="#2F45C5"/>
         <circle cx="27" cy="9" r="5" fill="#FFC21A"/>
         <circle cx="10" cy="29" r="7" fill="url(#ht)"/>
-      </svg>
+      </svg></button>
       <input id="docTitle" class="doc-title" spellcheck="false" aria-label="Nome da linha do tempo">
       <span id="titleMeasure" class="doc-title measure" aria-hidden="true"></span>
     </div>
@@ -543,7 +571,7 @@ button:disabled{opacity:.35;cursor:default}
       </div>
     </section>
     <div class="foot">
-      <div class="mini" id="mini" aria-hidden="true"><canvas></canvas><div class="win"></div></div>
+      <div class="mini" id="mini" aria-hidden="true" title="Arraste a moldura para navegar e as bordas para mudar o zoom. Dois cliques mostram tudo."><canvas></canvas><div class="win"><i class="e a" data-e="a"></i><i class="e b" data-e="b"></i></div></div>
       <button class="span-btn" id="readout" title="Escolher o tamanho da janela"></button>
       <div class="seg" role="group" aria-label="Escala">
         <button data-scale="linear">Linear</button>
@@ -863,26 +891,27 @@ function save() {
   lastJSON = json;
   showStatus(true);
 }
-/* grava e registra um passo de desfazer; tag junta digitações seguidas num passo só */
-function commit(tag = '') {
+/* grava e registra um passo de desfazer; label descreve a ação no aviso; tag junta digitações seguidas num passo só */
+function commit(label, tag = '') {
   const before = lastJSON, t = Date.now();
   save();
   if (before === lastJSON) return;
-  if (!(tag && tag === lastTag && t - lastTagAt < 1500)) { past.push(before); if (past.length > 100) past.shift(); }
+  if (!(tag && tag === lastTag && t - lastTagAt < 1500)) { past.push({json: before, label}); if (past.length > 100) past.shift(); }
   future = []; lastTag = tag; lastTagAt = t;
   if (t - lastSnap > SNAP_EVERY) snapshot(before, 'Automática');
   showHistory();
 }
-function travel(from, to, msg) {
+const cite = s => { s = String(s || '').trim() || 'sem nome'; return `“${s.length > 40 ? s.slice(0, 39).trimEnd() + '…' : s}”`; };
+function travel(from, to, verb) {
   if (!from.length) return;
-  to.push(lastJSON);
-  const d = JSON.parse(from.pop());
+  const step = from.pop(), d = JSON.parse(step.json);
+  to.push({json: lastJSON, label: step.label});
   S = {...d, prefs: S.prefs};
   hidden = new Set([...hidden].filter(id => S.themes.some(t => t.id === id)));
   lastTag = '';
   syncTitle(); save(); showHistory(); render();
   if (el.ov.classList.contains('on')) { if (mode === 'themes') openThemes(null, true); else if (mode === 'detail') find(currentId) ? openDetail(currentId) : close(); }
-  toast(msg);
+  toast(`${verb}: ${step.label}`, null, 4000);
 }
 const undo = () => travel(past, future, 'Desfeito');
 const redo = () => travel(future, past, 'Refeito');
@@ -934,10 +963,10 @@ async function restoreFile(f) {
     if (data && okImage(data) && data.startsWith('data:')) e.image = await storeImage(data, id);
   }
   await snapshot(lastJSON, 'Antes de restaurar');
-  if (v === 1) return replaceAll(d, 'Backup restaurado');
+  if (v === 1) return replaceAll(d, 'Backup restaurado', `restauração do backup ${cite(d.title)}`);
   const added = merge(d);
   hidden = new Set([...hidden].filter(id => S.themes.some(t => t.id === id)));
-  fitted = true; commit(); render(); closeNow();
+  fitted = true; commit(`junção do backup ${cite(d.title)}`); render(); closeNow();
   toast(added ? `${plural(added, 'evento juntado', 'eventos juntados')}` : 'Nada novo neste backup');
 }
 /* junta: temas iguais se unem; no mesmo evento vence a versão mais recente */
@@ -957,9 +986,9 @@ function merge(d) {
   }
   return n;
 }
-function replaceAll(d, msg) {
+function replaceAll(d, msg, label) {
   S = d; hidden = new Set(d.hidden); scale = d.scale; fitted = true;
-  syncTitle(); applyPrefs(); commit(); render(); closeNow();
+  syncTitle(); applyPrefs(); commit(label); render(); closeNow(); markHome(true);
   toast(msg, {label: 'Desfazer', fn: undo});
 }
 
@@ -971,7 +1000,7 @@ addEventListener('storage', e => {
   try { d = normalize(JSON.parse(e.newValue)); } catch (x) {}
   if (!d) return;
   if (evDrag) cancelEvDrag();
-  past.push(lastJSON);
+  past.push({json: lastJSON, label: 'mudança feita em outra aba'});
   S = d; hidden = new Set(d.hidden); scale = d.scale; lastJSON = e.newValue;
   syncTitle(); applyPrefs(); showHistory(); render();
   if (mode === 'themes' && !el.sheet.contains(document.activeElement)) openThemes(null, true);
@@ -1199,7 +1228,7 @@ function renderChips() {
   const c = counts();
   el.chips.innerHTML = S.themes.map(t =>
     `<button class="chip${hidden.has(t.id) ? ' off' : ''}" data-id="${esc(t.id)}" style="--c:${t.color}" aria-pressed="${!hidden.has(t.id)}" title="Clique para mostrar ou ocultar. Alt + clique mostra só este tema."><i class="marble"></i>${esc(t.name)}<small>${c[t.id] || 0}</small></button>`
-  ).join('') + (hidden.size ? `<button class="link" data-act="showall">Mostrar todos</button>` : '') +
+  ).join('') + (S.themes.some(t => !hidden.has(t.id)) ? `<button class="link" data-act="hideall">Ocultar todos</button>` : '') + (hidden.size ? `<button class="link" data-act="showall">Mostrar todos</button>` : '') +
     `<button class="link" data-act="themes">Editar temas</button>`;
   el.metaCount.textContent = `${plural(S.themes.length, 'tema', 'temas')} · ${plural(S.events.length, 'evento', 'eventos')}`;
 }
@@ -1430,20 +1459,43 @@ function drawMini() {
     }
   });
   g.globalAlpha = 1;
-  const win = el.mini.lastElementChild, x1 = clamp((V.u0 - a) * k, 0, w), x2 = clamp((V.u0 + vpW() / V.k - a) * k, 0, w), ww = Math.max(10, x2 - x1);
+  const win = el.mini.lastElementChild, [x1, x2] = miniEdges(a, k, w), ww = Math.max(3, x2 - x1);
+  win.className = 'win' + (ww < 12 ? ' tiny' : ww < 72 ? ' small' : '') + (x1 < 5 && x2 > w - 5 ? ' full' : '');
   win.style.left = clamp((x1 + x2) / 2 - ww / 2, 0, w - ww) + 'px';
   win.style.width = ww + 'px';
 }
+const miniEdges = (a, k, w) => [clamp((V.u0 - a) * k, 0, w), clamp((V.u0 + vpW() / V.k - a) * k, 0, w)];
+function miniTip() {
+  const a = V.u0, b = V.u0 + vpW() / V.k, f = u => fmtAt(fromU(u), Math.abs(fromU(b) - fromU(a)) / 400);
+  el.tip.innerHTML = `<div class="tip-when" style="margin:0">Trecho visível</div><h4>${esc(f(a) === f(b) ? f(a) : f(a) + ' – ' + f(b))}</h4><div class="tip-when">${esc(scale === 'log' ? '' : 'Janela de ' + fmtAge(b - a))}</div>`;
+  placeTip(el.mini.lastElementChild.getBoundingClientRect());
+}
 let miniDrag = null;
 el.mini.addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;
   stopMotion();
-  const r = el.mini.getBoundingClientRect(), [a, b] = domain(), k = r.width / (b - a), u = a + (e.clientX - r.left) / k, span = vpW() / V.k;
-  if (e.target.className !== 'win') { V.u0 = u - span / 2; fitted = false; clampView(); schedule(); }
-  miniDrag = {x: e.clientX, u0: V.u0, k};
+  const r = el.mini.getBoundingClientRect(), [a, b] = domain(), k = r.width / (b - a), x = e.clientX - r.left, win = el.mini.lastElementChild;
+  const edge = win.classList.contains('tiny') ? '' : e.target.dataset.e || '', [x1, x2] = miniEdges(a, k, r.width);
+  if (!win.contains(e.target)) { V.u0 = a + x / k - vpW() / V.k / 2; fitted = false; clampView(); draw(); }
+  miniDrag = {x: e.clientX, u0: V.u0, k, edge, ua: x1 <= 0 && edge !== 'a' ? V.u0 : a + x1 / k, ub: x2 >= r.width && edge !== 'b' ? V.u0 + vpW() / V.k : a + x2 / k};
+  el.mini.classList.add('drag'); el.mini.classList.toggle('size', !!edge);
   el.mini.setPointerCapture(e.pointerId);
 });
-el.mini.addEventListener('pointermove', e => { if (miniDrag && e.clientX !== miniDrag.x) { V.u0 = miniDrag.u0 + (e.clientX - miniDrag.x) / miniDrag.k; fitted = false; clampView(); schedule(); } });
-for (const t of ['pointerup', 'pointercancel']) el.mini.addEventListener(t, () => miniDrag = null);
+el.mini.addEventListener('pointermove', e => {
+  const D = miniDrag;
+  if (!D || (e.clientX === D.x && !D.moved)) return;
+  D.moved = true;
+  const du = (e.clientX - D.x) / D.k;
+  if (D.edge) {
+    /* a outra borda fica parada; a largura nunca passa de um cursor fino */
+    const W = vpW(), [mn, mx] = LIMITS[scale], span = clamp(D.edge === 'a' ? D.ub - D.ua - du : D.ub - D.ua + du, Math.max(mn, 14 / D.k), mx);
+    V.k = W / span; V.u0 = D.edge === 'a' ? D.ub - span : D.ua;
+  } else V.u0 = D.u0 + du;
+  fitted = false; clampView(); draw(); miniTip();
+});
+for (const t of ['pointerup', 'pointercancel']) el.mini.addEventListener(t, () => { if (!miniDrag) return; miniDrag = null; el.mini.classList.remove('drag', 'size'); hideTip(); });
+el.mini.addEventListener('dblclick', () => fit(true));
+el.mini.addEventListener('wheel', e => { e.preventDefault(); if (!miniDrag) wheelZoom(-(e.deltaY || e.deltaX) * (e.deltaMode === 1 ? 33 : 1) * .0032, vpW() / 2); }, {passive: false});
 
 /* lembra onde a pessoa parou */
 let camTimer = 0;
@@ -1452,6 +1504,21 @@ function restoreCamera() {
   const c = lsGet(VIEW_KEY);
   if (!c || c.fitted || c.scale !== scale || !isFinite(c.u0) || !(c.span > 0)) return;
   fitted = false; V.u0 = c.u0; V.k = vpW() / clamp(c.span, ...LIMITS[scale]); clampView();
+}
+
+/* visão de abertura: o ícone do site volta para ela, sem tocar nos eventos */
+let HOME = null;
+function markHome(whole) { HOME = {view: S.prefs.view, scale, hidden: [...hidden], fitted: whole || fitted, u0: V.u0, span: vpW() / V.k}; }
+async function goHome() {
+  if (!(await mayLeave())) return;
+  if (tour) endTour();
+  closeNow(); closeMenu(); closeResults(); hideTip();
+  el.search.value = query = '';
+  hidden = new Set(HOME.hidden.filter(id => S.themes.some(t => t.id === id)));
+  S.prefs.view = HOME.view;
+  if (HOME.scale !== scale) setScale(HOME.scale); else { save(); render(); }
+  if (HOME.view === 'linha' && !el.stage.hidden) HOME.fitted ? fit(true) : goSpan(HOME.u0, HOME.u0 + HOME.span);
+  scrollTo({top: 0, behavior: calm.matches ? 'auto' : 'smooth'});
 }
 
 /* ---------- Lista ---------- */
@@ -1573,7 +1640,7 @@ function moveTheme(id, d) {
   const i = S.themes.findIndex(t => t.id === id), j = i + d;
   if (j < 0 || j >= S.themes.length) return;
   S.themes.splice(j, 0, S.themes.splice(i, 1)[0]);
-  commit(); render();
+  commit(`nova ordem do tema ${cite(theme(id).name)}`); render();
 }
 function solo(id) {
   const others = S.themes.filter(t => t.id !== id).map(t => t.id), already = !hidden.has(id) && others.length && others.every(o => hidden.has(o));
@@ -1736,14 +1803,14 @@ function openGroup(evs, origin) {
 
 /* ---------- Ações sobre eventos ---------- */
 
-function toggleStar(id) { const e = find(id); if (!e) return; e.star = !e.star; touch(e); commit(); render(); toast(e.star ? 'Evento destacado' : 'Destaque removido'); }
+function toggleStar(id) { const e = find(id); if (!e) return; e.star = !e.star; touch(e); commit(`${e.star ? 'destaque' : 'remoção do destaque'} de ${cite(e.title)}`); render(); toast(e.star ? 'Evento destacado' : 'Destaque removido'); }
 function duplicate(id) {
   const e = find(id);
   if (!e) return;
   const c = structuredClone(e);
   c.id = uid(); c.title = e.title + ' (cópia)'; touch(c);
   S.events.push(c);
-  commit(); render(); openEditor(c.id);
+  commit(`duplicação de ${cite(e.title)}`); render(); openEditor(c.id);
   toast('Evento duplicado', {label: 'Desfazer', fn: () => { closeNow(); undo(); }});
 }
 function removeEvent(id) {
@@ -1751,7 +1818,7 @@ function removeEvent(id) {
   if (!e) return;
   S.events = S.events.filter(x => x.id !== id);
   currentId = null;
-  commit(); render(); closeNow();
+  commit(`exclusão de ${cite(e.title)}`); render(); closeNow();
   toast(`“${e.title.length > 34 ? e.title.slice(0, 33) + '…' : e.title}” excluído`, {label: 'Desfazer', fn: undo});
 }
 
@@ -1830,7 +1897,7 @@ function formState() {
 
 const EMOJI = ['⭐', '❤️', '🎂', '💍', '👶', '🏠', '✈️', '🎓', '💼', '🏆', '📚', '🎵', '🎨', '🚀', '🌍', '🔬', '💡', '⚔️', '👑', '🏛️', '🌱', '🐾'];
 function openEditor(id, preset = {}, origin) {
-  if (!S.themes.length) { S.themes.push({id: uid(), name: 'Geral', color: '#2F45C5'}); commit(); render(); }
+  if (!S.themes.length) { S.themes.push({id: uid(), name: 'Geral', color: '#2F45C5'}); commit('criação do tema “Geral”'); render(); }
   const e = id ? find(id) : null, T = e ? tOf(e) : preset.w ? tOf(preset.w) : preset.T ?? NOW;
   mode = 'edit'; currentId = id || null;
   const p2 = preset.T2 != null, endT = e && e.end ? midT(e.end) : p2 ? preset.T2 : T;
@@ -1912,10 +1979,10 @@ async function saveEditor() {
   };
   if (ED.newImage) { saving = true; try { ev.image = await storeImage(ED.newImage); } finally { saving = false; } }
   if (!S.themes.some(t => t.id === ev.themeId)) ev.themeId = S.themes[0].id;
-  const i = S.events.findIndex(x => x.id === id);
+  const i = S.events.findIndex(x => x.id === id), label = i >= 0 ? `edição de ${cite(S.events[i].title)}` : `criação de ${cite(title)}`;
   if (i >= 0) S.events[i] = ev; else S.events.push(ev);
   hidden.delete(ev.themeId);
-  commit(); render();
+  commit(label); render();
   openDetail(id);
   focusEvent(id);
   toast(saveOk ? (wasEdit ? 'Alterações salvas' : 'Evento criado') : 'Sem espaço no navegador. Baixe um backup agora');
@@ -1987,7 +2054,7 @@ function addTheme() {
   const used = new Set(S.themes.map(t => t.color));
   const t = {id: uid(), name: 'Novo tema', color: PALETTE.find(c => !used.has(c)) || PALETTE[S.themes.length % PALETTE.length]};
   S.themes.push(t); pickId = null;
-  commit(); render(); openThemes(null, true);
+  commit('criação de um tema'); render(); openThemes(null, true);
   const inp = el.sheet.querySelector(`.trow[data-id="${CSS.escape(t.id)}"] .tname`);
   if (inp) { inp.focus(); inp.select(); }
 }
@@ -1997,7 +2064,7 @@ async function delTheme(id) {
   S.themes = S.themes.filter(x => x.id !== id);
   S.events = S.events.filter(e => e.themeId !== id);
   hidden.delete(id);
-  commit(); render(); openThemes(null, true);
+  commit(`exclusão do tema ${cite(t.name)}${n ? ` e de ${plural(n, 'evento', 'eventos')}` : ''}`); render(); openThemes(null, true);
   toast('Tema excluído', {label: 'Desfazer', fn: undo});
 }
 
@@ -2040,17 +2107,17 @@ async function useSnap(id) {
   if (!d) return toast('Esta cópia não está mais disponível');
   if (!(await ask({title: 'Voltar para esta cópia?', msg: `De ${stamp(s.at)}, com ${plural(s.n, 'evento', 'eventos')}. A versão atual também fica guardada.`, ok: 'Voltar'}))) return;
   await snapshot(lastJSON, 'Antes de voltar no tempo');
-  replaceAll(d, 'Cópia restaurada');
+  replaceAll(d, 'Cópia restaurada', `volta à cópia de ${stamp(s.at)}`);
 }
 async function loadSample() {
   if (!(await ask({title: 'Carregar exemplo?', msg: 'Seus eventos serão trocados pelos do exemplo, do Big Bang até hoje. Uma cópia da linha atual fica guardada.', ok: 'Carregar'}))) return;
   await snapshot(lastJSON, 'Antes do exemplo');
-  replaceAll({...sampleFull(), prefs: S.prefs}, 'Exemplo carregado');
+  replaceAll({...sampleFull(), prefs: S.prefs}, 'Exemplo carregado', 'carregamento do exemplo');
 }
 async function clearAll() {
   if (!(await ask({title: 'Apagar tudo?', msg: 'Todos os eventos e temas saem da linha. Uma cópia fica em Dados e backup.', ok: 'Apagar', danger: true}))) return;
   await snapshot(lastJSON, 'Antes de apagar tudo');
-  replaceAll({title: S.title, themes: [{id: uid(), name: 'Geral', color: '#2F45C5'}], events: [], hidden: [], scale, prefs: S.prefs}, 'Tudo apagado');
+  replaceAll({title: S.title, themes: [{id: uid(), name: 'Geral', color: '#2F45C5'}], events: [], hidden: [], scale, prefs: S.prefs}, 'Tudo apagado', 'limpeza de toda a linha do tempo');
 }
 
 function openLook(origin, refresh) {
@@ -2100,12 +2167,12 @@ function ask({title, msg = '', ok = 'OK', alt = null, cancel = 'Cancelar', dange
 }
 
 let toastTimer;
-function toast(m, act) {
+function toast(m, act, ms) {
   el.toast.textContent = m;
   if (act) { const b = btn(); b.textContent = act.label; b.addEventListener('click', () => { el.toast.classList.remove('on'); act.fn(); }); el.toast.appendChild(b); }
   el.toast.classList.add('on');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.toast.classList.remove('on'), act ? 6000 : 2200);
+  toastTimer = setTimeout(() => el.toast.classList.remove('on'), ms || (act ? 6000 : 2200));
 }
 function sizeTitle() {
   el.measure.textContent = el.title.value || 'Linha do tempo';
@@ -2166,7 +2233,7 @@ document.addEventListener('pointerdown', e => { if (!e.target.closest('.searchbo
 
 /* ---------- Interações ---------- */
 
-el.title.addEventListener('input', () => { S.title = el.title.value; document.title = S.title || 'Linha do tempo'; sizeTitle(); commit('titulo'); });
+el.title.addEventListener('input', () => { S.title = el.title.value; document.title = S.title || 'Linha do tempo'; sizeTitle(); commit('novo nome da linha do tempo', 'titulo'); });
 el.title.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Escape') el.title.blur(); });
 
 el.scaleBtns.forEach(b => b.addEventListener('click', () => setScale(b.dataset.scale)));
@@ -2215,6 +2282,7 @@ el.chips.addEventListener('click', e => {
   if (!b) return;
   if (b.dataset.act === 'themes') return openThemes(b);
   if (b.dataset.act === 'showall') hidden.clear();
+  else if (b.dataset.act === 'hideall') { if (tour) endTour(); hidden = new Set(S.themes.map(t => t.id)); }
   else if (e.altKey) return solo(b.dataset.id);
   else { const id = b.dataset.id; hidden.has(id) ? hidden.delete(id) : hidden.add(id); }
   save(); render();
@@ -2309,6 +2377,11 @@ function moveEvDrag(e) {
   el.tip.innerHTML = `<div class="tip-meta" style="--c:${colorOf(ev)};margin-bottom:4px"><i class="marble"></i><span class="micro">${esc(theme(ev.themeId).name)}</span></div><h4>${esc(fmtWhen(ev))}</h4><div class="tip-when">${esc(ev.title)}${ev.end ? ' · ' + esc(durOf(ev)) : ''}</div>`;
   if (node) { const r = node.getBoundingClientRect(); placeTip({left: e.clientX, width: 0, top: r.top, bottom: r.bottom}); }
 }
+function moveLabel(a, b) {
+  const when = fmtWhen(a) !== fmtWhen(b), lane = a.themeId !== b.themeId, name = cite(a.title);
+  if (when && lane) return `mudança de data e tema de ${name}`;
+  return lane ? `mudança de ${name} para o tema ${cite(theme(b.themeId).name)}` : `mudança de data de ${name}`;
+}
 function endEvDrag() {
   const D = evDrag;
   evDrag = null;
@@ -2316,7 +2389,7 @@ function endEvDrag() {
   hideTip(); swallowClick();
   for (const l of el.lanes.children) l.classList.remove('target');
   const ev = find(D.id);
-  if (ev && (fmtWhen(ev) !== fmtWhen(D.orig) || ev.themeId !== D.orig.themeId)) { touch(ev); commit(); render(); toast(`Agora em ${fmtWhen(ev)}`, {label: 'Desfazer', fn: undo}); }
+  if (ev && (fmtWhen(ev) !== fmtWhen(D.orig) || ev.themeId !== D.orig.themeId)) { touch(ev); commit(moveLabel(D.orig, ev)); render(); toast(`Agora em ${fmtWhen(ev)}`, {label: 'Desfazer', fn: undo}); }
   else if (ev) { Object.assign(ev, D.orig); render(); }
 }
 function cancelEvDrag() { const D = evDrag, i = S.events.findIndex(x => x.id === D.id); evDrag = null; if (i >= 0) S.events[i] = D.orig; hideTip(); for (const l of el.lanes.children) l.classList.remove('target'); render(); swallowClick(); }
@@ -2375,7 +2448,7 @@ addEventListener('pointermove', e => {
   }
 });
 function release(e) {
-  if (labDrag) { const on = labDrag.on; labDrag = null; if (on) { swallowClick(); commit(); render(); } }
+  if (labDrag) { const {on, id} = labDrag; labDrag = null; if (on) { swallowClick(); commit(`nova ordem do tema ${cite(theme(id).name)}`); render(); } }
   if (evDrag) return e.type === 'pointercancel' ? cancelEvDrag() : endEvDrag();
   if (range) {
     const {lane, g, x0, x1} = range, a = Math.min(x0, x1), b = Math.max(x0, x1);
@@ -2415,6 +2488,10 @@ function wheelStep() {
   zoomAt(Math.exp(part), wheelX);
   wheelRaf = wheelAcc ? requestAnimationFrame(wheelStep) : 0;
 }
+function wheelZoom(d, x) {
+  wheelAcc = clamp(wheelAcc + d, -3, 3); wheelX = x;
+  if (!wheelRaf) wheelRaf = requestAnimationFrame(wheelStep);
+}
 el.vp.addEventListener('wheel', e => {
   e.preventDefault();
   if (evDrag) return;
@@ -2427,9 +2504,7 @@ el.vp.addEventListener('wheel', e => {
     V.u0 += dx / V.k; fitted = false; clampView(); schedule();
     return;
   }
-  wheelAcc = clamp(wheelAcc - dy * (e.ctrlKey ? .012 : .0032), -3, 3);
-  wheelX = vpX(e);
-  if (!wheelRaf) wheelRaf = requestAnimationFrame(wheelStep);
+  wheelZoom(-dy * (e.ctrlKey ? .012 : .0032), vpX(e));
 }, {passive: false});
 let gScale = 1;
 el.vp.addEventListener('gesturestart', e => { e.preventDefault(); gScale = 1; });
@@ -2480,7 +2555,7 @@ el.sheet.addEventListener('click', e => {
     case 'pickimg': el.imgFile.click(); break;
     case 'noimg': ED.image = ED.newImage = ''; updateImageUI(); break;
     case 'pick': { const id = trow.dataset.id; pickId = pickId === id ? null : id; openThemes(null, true); break; }
-    case 'color': { const t = S.themes.find(x => x.id === b.closest('.palette').dataset.id); if (t) { t.color = b.dataset.c; commit(); render(); openThemes(null, true); } break; }
+    case 'color': { const t = S.themes.find(x => x.id === b.closest('.palette').dataset.id); if (t) { t.color = b.dataset.c; commit(`nova cor do tema ${cite(t.name)}`); render(); openThemes(null, true); } break; }
     case 'addtheme': addTheme(); break;
     case 'deltheme': delTheme(trow.dataset.id); break;
     case 'up': moveTheme(trow.dataset.id, -1); openThemes(null, true); break;
@@ -2498,10 +2573,10 @@ el.sheet.addEventListener('input', e => {
   const n = e.target;
   if (n.classList.contains('tname')) {
     const id = n.closest('.trow').dataset.id, t = S.themes.find(x => x.id === id);
-    if (t) { t.name = n.value; commit('tema' + id); render(); }
+    if (t) { const was = t.name; t.name = n.value; commit(`novo nome do tema ${cite(was)}`, 'tema' + id); render(); }
   } else if (n.dataset.role === 'tcolor') {
     const p = n.closest('.palette'), t = S.themes.find(x => x.id === p.dataset.id);
-    if (t) { t.color = n.value; commit('cor' + t.id); render(); p.previousElementSibling.querySelector('.swatch').style.setProperty('--c', n.value); }
+    if (t) { t.color = n.value; commit(`nova cor do tema ${cite(t.name)}`, 'cor' + t.id); render(); p.previousElementSibling.querySelector('.swatch').style.setProperty('--c', n.value); }
   } else if (n.dataset.role === 'ecolor') ED.color = n.value;
   if (mode === 'edit') {
     el.sheet.querySelector('.err').textContent = '';
@@ -2584,7 +2659,8 @@ document.addEventListener('keydown', e => {
 applyPrefs();
 save(); showHistory(); syncTitle();
 if (S.prefs.view === 'linha') restoreCamera();
-render();
+render(); markHome();
+$('#home').addEventListener('click', goHome);
 if (loadProblem) toast('Parte dos dados salvos estava ilegível. O original foi guardado. Veja as cópias automáticas', {label: 'Ver cópias', fn: () => openData()});
 if (document.fonts) document.fonts.ready.then(() => { widths.clear(); sizeTitle(); if (fitted && !el.stage.hidden) fit(); else schedule(); });
 setInterval(() => showStatus(), 60e3);
