@@ -359,11 +359,14 @@ button:disabled{opacity:.35;cursor:default}
 .stage{border-radius:32px;overflow:hidden;box-shadow:var(--glow),inset 0 0 0 1px rgba(var(--w),.9);background:rgba(var(--w),.66);-webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%)}
 .stage .card{border-radius:0;box-shadow:none;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .foot{display:flex;align-items:center;gap:14px;padding:11px 14px 11px 18px;border-top:1px solid var(--line)}
-.mini{position:relative;flex:1;min-width:120px;height:42px;border-radius:14px;overflow:hidden;background:rgba(var(--k),.045);cursor:pointer;touch-action:none}
+.mini{position:relative;flex:1;min-width:120px;height:42px;border-radius:12px;background:rgba(var(--k),.045);cursor:pointer;touch-action:none}
 .mini canvas{position:absolute;inset:0;width:100%;height:100%}
 /* o véu cobre o que está fora da janela; a parte visível fica limpa */
-.mini .win{position:absolute;top:0;bottom:0;border-radius:12px;cursor:grab;box-shadow:0 0 0 2000px rgba(var(--veil),.6);transition:border-radius .2s}
-.mini .win::before{content:"";position:absolute;inset:0;border-radius:inherit;border:1.5px solid color-mix(in srgb,var(--ink) 55%,transparent);background:linear-gradient(180deg,rgba(var(--w),.35),rgba(var(--w),0) 55%);box-shadow:inset 0 0 0 1.5px rgba(var(--w),.8);transition:border-color .2s;pointer-events:none}
+/* só o desenho e o véu são recortados; a moldura fica por cima e por fora, com os cantos inteiros */
+.mini .clip{position:absolute;inset:0;border-radius:inherit;overflow:hidden}
+.mini .veil{position:absolute;top:0;bottom:0;box-shadow:0 0 0 2000px rgba(var(--veil),.6)}
+.mini .win{position:absolute;top:0;bottom:0;border-radius:12px;cursor:grab}
+.mini .win::before{content:"";box-sizing:border-box;position:absolute;inset:-3px;border-radius:14px;border:2px solid color-mix(in srgb,var(--ink) 60%,rgb(var(--w)));transition:border-color .2s;pointer-events:none}
 .mini:hover .win::before,.mini.drag .win::before{border-color:var(--ink)}
 .mini .e{position:absolute;top:0;bottom:0;width:16px;cursor:ew-resize}
 .mini .e.a{left:-4px}.mini .e.b{right:-4px}
@@ -371,11 +374,9 @@ button:disabled{opacity:.35;cursor:default}
 .mini .e.a::after{left:9px}.mini .e.b::after{right:9px}
 .mini .e:hover::after,.mini.drag .e::after{height:22px;margin-top:-11px;opacity:1}
 .mini .win.full .e.a{left:0}.mini .win.full .e.b{right:0}
-.mini .win.small{border-radius:6px}
 .mini .win.small .e{display:none}
 /* janela estreita demais para uma moldura: vira uma lente de vidro, com o ponto exato marcado em cima e embaixo */
-.mini .win.tiny{border-radius:10px}
-.mini .win.tiny::before{inset:0 auto 0 50%;width:22px;margin-left:-11px;border-radius:10px}
+.mini .win.tiny::before{inset:-3px auto -3px 50%;width:26px;margin-left:-13px;border-radius:13px}
 .mini .win.tiny::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:linear-gradient(var(--ink) 0 5px,transparent 5px calc(100% - 5px),var(--ink) calc(100% - 5px));pointer-events:none}
 .mini .win.tiny .e{display:block;width:auto;left:-12px;right:-12px;cursor:grab;pointer-events:auto}
 .mini .win.tiny .e::after,.mini .win.tiny .e.b{display:none}
@@ -571,7 +572,7 @@ button:disabled{opacity:.35;cursor:default}
       </div>
     </section>
     <div class="foot">
-      <div class="mini" id="mini" aria-hidden="true" title="Arraste a moldura para navegar e as bordas para mudar o zoom. Dois cliques mostram tudo."><canvas></canvas><div class="win"><i class="e a" data-e="a"></i><i class="e b" data-e="b"></i></div></div>
+      <div class="mini" id="mini" aria-hidden="true" title="Arraste a moldura para navegar e as bordas para mudar o zoom. Dois cliques mostram tudo."><div class="clip"><canvas></canvas><div class="veil"></div></div><div class="win"><i class="e a" data-e="a"></i><i class="e b" data-e="b"></i></div></div>
       <button class="span-btn" id="readout" title="Escolher o tamanho da janela"></button>
       <div class="seg" role="group" aria-label="Escala">
         <button data-scale="linear">Linear</button>
@@ -1440,7 +1441,7 @@ function drawCross() {
 
 /* minimapa */
 function drawMini() {
-  const c = el.mini.firstElementChild, w = el.mini.clientWidth, h = el.mini.clientHeight, r = devicePixelRatio || 1;
+  const c = el.mini.querySelector('canvas'), w = el.mini.clientWidth, h = el.mini.clientHeight, r = devicePixelRatio || 1;
   if (!w) return;
   if (c.width !== Math.round(w * r)) { c.width = Math.round(w * r); c.height = Math.round(h * r); }
   const g = c.getContext('2d'), [a, b] = domain(), k = w / (b - a), vis = S.themes.filter(t => !hidden.has(t.id));
@@ -1463,6 +1464,8 @@ function drawMini() {
   win.className = 'win' + (ww < 12 ? ' tiny' : ww < 72 ? ' small' : '') + (x1 < 5 && x2 > w - 5 ? ' full' : '');
   win.style.left = clamp((x1 + x2) / 2 - ww / 2, 0, w - ww) + 'px';
   win.style.width = ww + 'px';
+  const veil = el.mini.querySelector('.veil'), lens = ww < 12 ? 11 - ww / 2 : 0;
+  veil.style.left = parseFloat(win.style.left) - lens + 'px'; veil.style.width = ww + lens * 2 + 'px';
 }
 const miniEdges = (a, k, w) => [clamp((V.u0 - a) * k, 0, w), clamp((V.u0 + vpW() / V.k - a) * k, 0, w)];
 function miniTip() {
