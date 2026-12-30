@@ -72,6 +72,7 @@ button{background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:trans
 .spark{flex:none;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 12%,rgba(255,255,255,0) 34%),conic-gradient(from 200deg,#FFB3D9,#B9A8FF,#8FE3F0,#B8F5C8,#FFE6A3,#FFB3D9);box-shadow:inset 0 -2px 3px rgba(0,0,0,.15)}
 .link{padding:6px 10px;border-radius:14px;font-size:13px;font-weight:700;color:var(--blue)}
 .link:hover{background:rgba(47,69,197,.08)}
+.chips .link.red{color:var(--red)}.chips .link.red:hover{background:color-mix(in srgb,var(--red) 9%,transparent)}
 
 /* Filtros */
 .filters{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;padding:22px 36px 0}
@@ -926,7 +927,7 @@ const DIC = {
   "Conforme você edita, versões anteriores aparecem aqui.": ["As you edit, earlier versions show up here.", "A medida que editas, las versiones anteriores aparecen aquí.", "Au fil de vos modifications, les versions précédentes apparaissent ici.", "Während du bearbeitest, erscheinen hier frühere Versionen.", "Man mano che modifichi, le versioni precedenti appaiono qui."],
   "Automática": ["Automatic", "Automática", "Automatique", "Automatisch", "Automatica"],
   "Carregar exemplo": ["Load example", "Cargar ejemplo", "Charger l’exemple", "Beispiel laden", "Carica esempio"],
-  "Apagar tudo": ["Erase everything", "Borrar todo", "Tout effacer", "Alles löschen", "Cancella tutto"],
+  "Limpar linha do tempo": ["Clear timeline", "Vaciar línea de tiempo", "Vider la frise", "Zeitleiste leeren", "Svuota la linea del tempo"],
   "Esta cópia não está mais disponível": ["This copy is no longer available", "Esta copia ya no está disponible", "Cette copie n’est plus disponible", "Diese Kopie ist nicht mehr verfügbar", "Questa copia non è più disponibile"],
   "Voltar para esta cópia?": ["Go back to this copy?", "¿Volver a esta copia?", "Revenir à cette copie ?", "Zu dieser Kopie zurückkehren?", "Tornare a questa copia?"],
   "De {0}, com {1}. A versão atual também fica guardada.": ["From {0}, with {1}. The current version is kept too.", "De {0}, con {1}. La versión actual también se guarda.", "Du {0}, avec {1}. La version actuelle est aussi conservée.", "Von {0}, mit {1}. Die aktuelle Version bleibt ebenfalls erhalten.", "Del {0}, con {1}. Anche la versione attuale viene conservata."],
@@ -940,7 +941,7 @@ const DIC = {
   "Antes do exemplo": ["Before the example", "Antes del ejemplo", "Avant l’exemple", "Vor dem Beispiel", "Prima dell’esempio"],
   "Exemplo carregado": ["Example loaded", "Ejemplo cargado", "Exemple chargé", "Beispiel geladen", "Esempio caricato"],
   "carregamento do exemplo": ["loading the example", "cargar el ejemplo", "chargement de l’exemple", "Laden des Beispiels", "caricamento dell’esempio"],
-  "Apagar tudo?": ["Erase everything?", "¿Borrar todo?", "Tout effacer ?", "Alles löschen?", "Cancellare tutto?"],
+  "Limpar linha do tempo?": ["Clear timeline?", "¿Vaciar la línea de tiempo?", "Vider la frise ?", "Zeitleiste leeren?", "Svuotare la linea del tempo?"],
   "Todos os eventos e temas saem da linha. Uma cópia fica em Dados e backup.": ["All events and themes leave the timeline. A copy is kept in Data and backup.", "Todos los eventos y temas salen de la línea. Una copia queda en Datos y copia de seguridad.", "Tous les événements et thèmes quittent la frise. Une copie reste dans Données et sauvegarde.", "Alle Ereignisse und Themen verschwinden. Eine Kopie bleibt unter Daten und Backup.", "Tutti gli eventi e i temi lasciano la linea. Una copia resta in Dati e backup."],
   "Apagar": ["Erase", "Borrar", "Effacer", "Löschen", "Cancella"],
   "Antes de apagar tudo": ["Before erasing everything", "Antes de borrar todo", "Avant de tout effacer", "Vor dem Löschen", "Prima di cancellare tutto"],
@@ -1041,7 +1042,6 @@ function firstLang() {
   let v = null;
   try { v = localStorage.getItem(LANG_KEY); } catch (e) {}
   if (Object.hasOwn(LANGS, v || '')) return v;
-  for (const l of navigator.languages || [navigator.language || '']) { const c = l.slice(0, 2).toLowerCase(); if (Object.hasOwn(LANGS, c)) return c; }
   return 'en';
 }
 /* textos fixos da página: guarda o original uma vez e troca a cada idioma */
@@ -1362,6 +1362,40 @@ function sample() {
   };
 }
 
+/* os outros grandes acontecimentos do exemplo: [tema, data, fim, {idioma: [título, resumo]}] */
+const MORE = [
+  ['vida', 'P470e6', 0, {pt: ['Plantas chegam à terra firme', 'As primeiras plantas deixam a água e começam a cobrir os continentes. A data é aproximada.'], en: ['Plants reach dry land', 'The first plants leave the water and begin to cover the continents. The date is approximate.'], es: ['Las plantas llegan a tierra firme', 'Las primeras plantas dejan el agua y empiezan a cubrir los continentes. La fecha es aproximada.'], fr: ['Les plantes gagnent la terre ferme', 'Les premières plantes quittent l’eau et commencent à couvrir les continents. La date est approximative.'], de: ['Pflanzen erobern das Land', 'Die ersten Pflanzen verlassen das Wasser und beginnen, die Kontinente zu bedecken. Das Datum ist ungefähr.'], it: ['Le piante raggiungono la terraferma', 'Le prime piante lasciano l’acqua e iniziano a coprire i continenti. La data è approssimativa.']}],
+  ['historia', 'P12e3', 0, {pt: ['Começo da agricultura', 'Grupos humanos no Oriente Médio passam a cultivar plantas e a criar animais, e surgem as primeiras aldeias fixas.'], en: ['Farming begins', 'People in the Middle East start to grow crops and raise animals, and the first permanent villages appear.'], es: ['Comienzo de la agricultura', 'Grupos humanos de Oriente Medio empiezan a cultivar plantas y criar animales, y surgen las primeras aldeas fijas.'], fr: ['Débuts de l’agriculture', 'Au Moyen-Orient, des groupes humains se mettent à cultiver des plantes et à élever des animaux, et les premiers villages permanents apparaissent.'], de: ['Beginn der Landwirtschaft', 'Menschen im Nahen Osten beginnen, Pflanzen anzubauen und Tiere zu halten, und die ersten festen Dörfer entstehen.'], it: ['Inizio dell’agricoltura', 'Gruppi umani in Medio Oriente iniziano a coltivare piante e ad allevare animali, e nascono i primi villaggi stabili.']}],
+  ['historia', 'A-508', 0, {pt: ['Democracia em Atenas', 'As reformas de Clístenes dão aos cidadãos de Atenas voz direta nas decisões da cidade. Mulheres e escravizados ficavam de fora.'], en: ['Democracy in Athens', 'The reforms of Cleisthenes give the citizens of Athens a direct say in the city’s decisions. Women and enslaved people were left out.'], es: ['Democracia en Atenas', 'Las reformas de Clístenes dan a los ciudadanos de Atenas voz directa en las decisiones de la ciudad. Las mujeres y las personas esclavizadas quedaban fuera.'], fr: ['Démocratie à Athènes', 'Les réformes de Clisthène donnent aux citoyens d’Athènes une voix directe dans les décisions de la cité. Les femmes et les esclaves en étaient exclus.'], de: ['Demokratie in Athen', 'Die Reformen des Kleisthenes geben den Bürgern Athens direkte Mitsprache in der Stadt. Frauen und Versklavte blieben ausgeschlossen.'], it: ['Democrazia ad Atene', 'Le riforme di Clistene danno ai cittadini di Atene voce diretta nelle decisioni della città. Donne e persone schiavizzate ne erano escluse.']}],
+  ['cultura', 'A-450', 0, {pt: ['Nasce o budismo', 'Sidarta Gautama, o Buda, ensina no norte da Índia. Os estudiosos ainda debatem as datas exatas.'], en: ['Buddhism is born', 'Siddhartha Gautama, the Buddha, teaches in northern India. Scholars still debate the exact dates.'], es: ['Nace el budismo', 'Siddhartha Gautama, el Buda, enseña en el norte de la India. Los estudiosos aún debaten las fechas exactas.'], fr: ['Naissance du bouddhisme', 'Siddhartha Gautama, le Bouddha, enseigne dans le nord de l’Inde. Les spécialistes débattent encore des dates exactes.'], de: ['Der Buddhismus entsteht', 'Siddhartha Gautama, der Buddha, lehrt in Nordindien. Über die genauen Daten wird in der Forschung noch diskutiert.'], it: ['Nasce il buddhismo', 'Siddhartha Gautama, il Buddha, insegna nel nord dell’India. Gli studiosi discutono ancora le date esatte.']}],
+  ['historia', 'A-221', 0, {pt: ['Unificação da China', 'Qin Shi Huang derrota os reinos rivais e se torna o primeiro imperador da China.'], en: ['China is unified', 'Qin Shi Huang defeats the rival kingdoms and becomes the first emperor of China.'], es: ['Unificación de China', 'Qin Shi Huang derrota a los reinos rivales y se convierte en el primer emperador de China.'], fr: ['Unification de la Chine', 'Qin Shi Huang bat les royaumes rivaux et devient le premier empereur de Chine.'], de: ['China wird vereint', 'Qin Shihuangdi besiegt die rivalisierenden Reiche und wird der erste Kaiser von China.'], it: ['Unificazione della Cina', 'Qin Shi Huang sconfigge i regni rivali e diventa il primo imperatore della Cina.']}],
+  ['cultura', 'A-4', 0, {pt: ['Nascimento de Jesus', 'A vida e os ensinamentos de Jesus dão origem ao cristianismo. Os historiadores estimam o nascimento entre 6 e 4 a.C.'], en: ['Birth of Jesus', 'The life and teachings of Jesus give rise to Christianity. Historians place his birth between 6 and 4 BC.'], es: ['Nacimiento de Jesús', 'La vida y las enseñanzas de Jesús dan origen al cristianismo. Los historiadores sitúan su nacimiento entre los años 6 y 4 a. C.'], fr: ['Naissance de Jésus', 'La vie et l’enseignement de Jésus donnent naissance au christianisme. Les historiens situent sa naissance entre 6 et 4 av. J.-C.'], de: ['Geburt Jesu', 'Aus dem Leben und den Lehren Jesu entsteht das Christentum. Historiker datieren die Geburt auf 6 bis 4 v. Chr.'], it: ['Nascita di Gesù', 'La vita e gli insegnamenti di Gesù danno origine al cristianesimo. Gli storici collocano la nascita tra il 6 e il 4 a.C.']}],
+  ['cultura', 'A622', 0, {pt: ['Hégira', 'O profeta Maomé e seus seguidores migram de Meca para Medina. O ano marca o início do calendário islâmico.'], en: ['The Hijra', 'The prophet Muhammad and his followers migrate from Mecca to Medina. The year marks the start of the Islamic calendar.'], es: ['La Hégira', 'El profeta Mahoma y sus seguidores migran de La Meca a Medina. El año marca el inicio del calendario islámico.'], fr: ['L’Hégire', 'Le prophète Mahomet et ses disciples migrent de La Mecque à Médine. L’année marque le début du calendrier islamique.'], de: ['Die Hidschra', 'Der Prophet Mohammed und seine Anhänger ziehen von Mekka nach Medina. Mit diesem Jahr beginnt der islamische Kalender.'], it: ['L’Egira', 'Il profeta Maometto e i suoi seguaci migrano dalla Mecca a Medina. L’anno segna l’inizio del calendario islamico.']}],
+  ['historia', 'A1347', 'A1351', {pt: ['Peste Negra', 'A peste mata cerca de um terço da população da Europa ou mais, e atinge também a Ásia e o norte da África.'], en: ['Black Death', 'Plague kills around a third of Europe’s population or more, and also strikes Asia and North Africa.'], es: ['Peste Negra', 'La peste mata a cerca de un tercio de la población de Europa o más, y golpea también Asia y el norte de África.'], fr: ['Peste noire', 'La peste tue environ un tiers de la population de l’Europe ou plus, et frappe aussi l’Asie et l’Afrique du Nord.'], de: ['Schwarzer Tod', 'Die Pest tötet etwa ein Drittel der Bevölkerung Europas oder mehr und trifft auch Asien und Nordafrika.'], it: ['Peste nera', 'La peste uccide circa un terzo della popolazione europea o più, e colpisce anche l’Asia e il Nord Africa.']}],
+  ['tecnologia', 'A1450', 0, {pt: ['Prensa de Gutenberg', 'Johannes Gutenberg imprime com tipos móveis de metal em Mainz, e os livros ficam muito mais baratos. A data é aproximada.'], en: ['Gutenberg’s printing press', 'Johannes Gutenberg prints with movable metal type in Mainz, and books become far cheaper. The date is approximate.'], es: ['Imprenta de Gutenberg', 'Johannes Gutenberg imprime con tipos móviles de metal en Maguncia, y los libros se abaratan mucho. La fecha es aproximada.'], fr: ['Presse de Gutenberg', 'Johannes Gutenberg imprime à Mayence avec des caractères mobiles en métal, et les livres deviennent bien moins chers. La date est approximative.'], de: ['Gutenbergs Buchdruck', 'Johannes Gutenberg druckt in Mainz mit beweglichen Metalllettern, und Bücher werden viel billiger. Das Datum ist ungefähr.'], it: ['Stampa di Gutenberg', 'Johannes Gutenberg stampa a Magonza con caratteri mobili di metallo, e i libri diventano molto più economici. La data è approssimativa.']}],
+  ['historia', '1492-10-12', 0, {pt: ['Colombo chega às Américas', 'A viagem inicia o contato permanente entre a Europa e as Américas, com a colonização e a morte de milhões de indígenas.'], en: ['Columbus reaches the Americas', 'The voyage begins lasting contact between Europe and the Americas, followed by colonization and the deaths of millions of Indigenous people.'], es: ['Colón llega a América', 'El viaje inicia el contacto permanente entre Europa y América, seguido de la colonización y la muerte de millones de indígenas.'], fr: ['Colomb atteint les Amériques', 'Le voyage ouvre un contact durable entre l’Europe et les Amériques, suivi de la colonisation et de la mort de millions d’autochtones.'], de: ['Kolumbus erreicht Amerika', 'Die Reise begründet den dauerhaften Kontakt zwischen Europa und Amerika. Es folgen die Kolonisierung und der Tod von Millionen Indigenen.'], it: ['Colombo raggiunge le Americhe', 'Il viaggio avvia il contatto permanente tra l’Europa e le Americhe, seguito dalla colonizzazione e dalla morte di milioni di indigeni.']}],
+  ['ciencia', 'A1543', 0, {pt: ['Copérnico põe o Sol no centro', 'Nicolau Copérnico publica o modelo em que a Terra e os outros planetas giram ao redor do Sol.'], en: ['Copernicus puts the Sun at the center', 'Nicolaus Copernicus publishes a model in which Earth and the other planets orbit the Sun.'], es: ['Copérnico pone el Sol en el centro', 'Nicolás Copérnico publica el modelo en el que la Tierra y los demás planetas giran alrededor del Sol.'], fr: ['Copernic place le Soleil au centre', 'Nicolas Copernic publie un modèle où la Terre et les autres planètes tournent autour du Soleil.'], de: ['Kopernikus rückt die Sonne ins Zentrum', 'Nikolaus Kopernikus veröffentlicht ein Modell, in dem die Erde und die anderen Planeten um die Sonne kreisen.'], it: ['Copernico mette il Sole al centro', 'Niccolò Copernico pubblica il modello in cui la Terra e gli altri pianeti girano attorno al Sole.']}],
+  ['ciencia', '1687-07-05', 0, {pt: ['Newton e a gravidade', 'Isaac Newton publica os Principia, com as leis do movimento e da gravitação universal.'], en: ['Newton and gravity', 'Isaac Newton publishes the Principia, with the laws of motion and universal gravitation.'], es: ['Newton y la gravedad', 'Isaac Newton publica los Principia, con las leyes del movimiento y de la gravitación universal.'], fr: ['Newton et la gravité', 'Isaac Newton publie les Principia, avec les lois du mouvement et de la gravitation universelle.'], de: ['Newton und die Schwerkraft', 'Isaac Newton veröffentlicht die Principia mit den Gesetzen der Bewegung und der Gravitation.'], it: ['Newton e la gravità', 'Isaac Newton pubblica i Principia, con le leggi del moto e della gravitazione universale.']}],
+  ['historia', '1776-07-04', 0, {pt: ['Independência dos Estados Unidos', 'As treze colônias adotam a Declaração de Independência e rompem com a Grã-Bretanha.'], en: ['US independence', 'The thirteen colonies adopt the Declaration of Independence and break with Great Britain.'], es: ['Independencia de Estados Unidos', 'Las trece colonias adoptan la Declaración de Independencia y rompen con Gran Bretaña.'], fr: ['Indépendance des États-Unis', 'Les treize colonies adoptent la Déclaration d’indépendance et rompent avec la Grande-Bretagne.'], de: ['Unabhängigkeit der USA', 'Die dreizehn Kolonien nehmen die Unabhängigkeitserklärung an und brechen mit Großbritannien.'], it: ['Indipendenza degli Stati Uniti', 'Le tredici colonie adottano la Dichiarazione d’indipendenza e rompono con la Gran Bretagna.']}],
+  ['historia', '1789-07-14', 0, {pt: ['Revolução Francesa', 'A população de Paris toma a Bastilha. A monarquia cai três anos depois.'], en: ['French Revolution', 'The people of Paris storm the Bastille. The monarchy falls three years later.'], es: ['Revolución francesa', 'El pueblo de París toma la Bastilla. La monarquía cae tres años después.'], fr: ['Révolution française', 'Le peuple de Paris prend la Bastille. La monarchie tombe trois ans plus tard.'], de: ['Französische Revolution', 'Die Pariser Bevölkerung stürmt die Bastille. Drei Jahre später fällt die Monarchie.'], it: ['Rivoluzione francese', 'Il popolo di Parigi prende la Bastiglia. La monarchia cade tre anni dopo.']}],
+  ['ciencia', '1796-05-14', 0, {pt: ['Primeira vacina', 'Edward Jenner testa a vacina contra a varíola. Em 1980 a doença foi declarada erradicada no mundo.'], en: ['First vaccine', 'Edward Jenner tests the smallpox vaccine. In 1980 the disease was declared eradicated worldwide.'], es: ['Primera vacuna', 'Edward Jenner prueba la vacuna contra la viruela. En 1980 la enfermedad se declaró erradicada en el mundo.'], fr: ['Premier vaccin', 'Edward Jenner teste le vaccin contre la variole. En 1980, la maladie a été déclarée éradiquée dans le monde.'], de: ['Erster Impfstoff', 'Edward Jenner erprobt die Pockenimpfung. 1980 wurde die Krankheit weltweit für ausgerottet erklärt.'], it: ['Primo vaccino', 'Edward Jenner sperimenta il vaccino contro il vaiolo. Nel 1980 la malattia è stata dichiarata eradicata nel mondo.']}],
+  ['historia', '1804-01-01', 0, {pt: ['Independência do Haiti', 'Pessoas escravizadas vencem a França e fundam o primeiro país a abolir a escravidão de forma permanente.'], en: ['Haitian independence', 'Enslaved people defeat France and found the first country to abolish slavery permanently.'], es: ['Independencia de Haití', 'Personas esclavizadas vencen a Francia y fundan el primer país en abolir la esclavitud de forma permanente.'], fr: ['Indépendance d’Haïti', 'Des esclaves insurgés battent la France et fondent le premier pays à abolir définitivement l’esclavage.'], de: ['Unabhängigkeit Haitis', 'Versklavte Menschen besiegen Frankreich und gründen das erste Land, das die Sklaverei dauerhaft abschafft.'], it: ['Indipendenza di Haiti', 'Persone schiavizzate sconfiggono la Francia e fondano il primo Paese ad abolire la schiavitù in modo permanente.']}],
+  ['cultura', '1824-05-07', 0, {pt: ['Nona Sinfonia de Beethoven', 'Ludwig van Beethoven, já quase surdo, estreia a Nona Sinfonia em Viena.'], en: ['Beethoven’s Ninth Symphony', 'Ludwig van Beethoven, by then almost deaf, premieres his Ninth Symphony in Vienna.'], es: ['Novena Sinfonía de Beethoven', 'Ludwig van Beethoven, ya casi sordo, estrena la Novena Sinfonía en Viena.'], fr: ['Neuvième Symphonie de Beethoven', 'Ludwig van Beethoven, déjà presque sourd, crée sa Neuvième Symphonie à Vienne.'], de: ['Beethovens Neunte Sinfonie', 'Der fast ertaubte Ludwig van Beethoven bringt in Wien seine Neunte Sinfonie zur Uraufführung.'], it: ['Nona Sinfonia di Beethoven', 'Ludwig van Beethoven, ormai quasi sordo, presenta a Vienna la Nona Sinfonia.']}],
+  ['ciencia', '1859-11-24', 0, {pt: ['A Origem das Espécies', 'Charles Darwin explica como a seleção natural faz os seres vivos evoluírem.'], en: ['On the Origin of Species', 'Charles Darwin explains how natural selection makes living things evolve.'], es: ['El origen de las especies', 'Charles Darwin explica cómo la selección natural hace evolucionar a los seres vivos.'], fr: ['L’Origine des espèces', 'Charles Darwin explique comment la sélection naturelle fait évoluer les êtres vivants.'], de: ['Über die Entstehung der Arten', 'Charles Darwin erklärt, wie natürliche Selektion Lebewesen sich entwickeln lässt.'], it: ['L’origine delle specie', 'Charles Darwin spiega come la selezione naturale fa evolvere gli esseri viventi.']}],
+  ['historia', '1893-09-19', 0, {pt: ['Voto feminino na Nova Zelândia', 'A Nova Zelândia se torna o primeiro país autônomo a garantir às mulheres o voto nas eleições nacionais.'], en: ['Women win the vote in New Zealand', 'New Zealand becomes the first self-governing country to give women the vote in national elections.'], es: ['Voto femenino en Nueva Zelanda', 'Nueva Zelanda se convierte en el primer país autónomo en garantizar a las mujeres el voto en las elecciones nacionales.'], fr: ['Vote des femmes en Nouvelle-Zélande', 'La Nouvelle-Zélande devient le premier pays autonome à accorder aux femmes le vote aux élections nationales.'], de: ['Frauenwahlrecht in Neuseeland', 'Neuseeland gewährt als erstes selbstverwaltetes Land Frauen das Wahlrecht bei nationalen Wahlen.'], it: ['Voto alle donne in Nuova Zelanda', 'La Nuova Zelanda diventa il primo Paese autonomo a garantire alle donne il voto alle elezioni nazionali.']}],
+  ['cultura', '1895-12-28', 0, {pt: ['Nasce o cinema', 'Os irmãos Lumière fazem em Paris a primeira sessão paga de cinema com seu cinematógrafo.'], en: ['Cinema is born', 'The Lumière brothers hold their first paid film screening in Paris with their cinematograph.'], es: ['Nace el cine', 'Los hermanos Lumière hacen en París su primera proyección de pago con el cinematógrafo.'], fr: ['Naissance du cinéma', 'Les frères Lumière organisent à Paris leur première projection payante avec le cinématographe.'], de: ['Geburt des Kinos', 'Die Brüder Lumière zeigen in Paris mit ihrem Kinematografen erstmals Filme vor zahlendem Publikum.'], it: ['Nasce il cinema', 'I fratelli Lumière tengono a Parigi la loro prima proiezione a pagamento con il cinematografo.']}],
+  ['tecnologia', '1903-12-17', 0, {pt: ['Voo dos irmãos Wright', 'O avião dos irmãos Wright faz um voo motorizado e controlado de 12 segundos na Carolina do Norte.'], en: ['The Wright brothers fly', 'The Wright brothers’ airplane makes a powered, controlled 12-second flight in North Carolina.'], es: ['Vuelo de los hermanos Wright', 'El avión de los hermanos Wright hace un vuelo motorizado y controlado de 12 segundos en Carolina del Norte.'], fr: ['Vol des frères Wright', 'L’avion des frères Wright effectue un vol motorisé et contrôlé de 12 secondes en Caroline du Nord.'], de: ['Flug der Brüder Wright', 'Das Flugzeug der Brüder Wright absolviert in North Carolina einen gesteuerten Motorflug von 12 Sekunden.'], it: ['Volo dei fratelli Wright', 'L’aereo dei fratelli Wright compie un volo a motore e controllato di 12 secondi in Carolina del Nord.']}],
+  ['historia', '1914-07-28', '1918-11-11', {pt: ['Primeira Guerra Mundial', 'Da declaração de guerra da Áustria-Hungria à Sérvia ao armistício com a Alemanha.'], en: ['World War I', 'From Austria-Hungary’s declaration of war on Serbia to the armistice with Germany.'], es: ['Primera Guerra Mundial', 'De la declaración de guerra de Austria-Hungría a Serbia al armisticio con Alemania.'], fr: ['Première Guerre mondiale', 'De la déclaration de guerre de l’Autriche-Hongrie à la Serbie à l’armistice avec l’Allemagne.'], de: ['Erster Weltkrieg', 'Von der Kriegserklärung Österreich-Ungarns an Serbien bis zum Waffenstillstand mit Deutschland.'], it: ['Prima guerra mondiale', 'Dalla dichiarazione di guerra dell’Austria-Ungheria alla Serbia all’armistizio con la Germania.']}],
+  ['ciencia', '1915-11-25', 0, {pt: ['Relatividade geral', 'Albert Einstein apresenta as equações que descrevem a gravidade como curvatura do espaço e do tempo.'], en: ['General relativity', 'Albert Einstein presents the equations that describe gravity as the curvature of space and time.'], es: ['Relatividad general', 'Albert Einstein presenta las ecuaciones que describen la gravedad como curvatura del espacio y del tiempo.'], fr: ['Relativité générale', 'Albert Einstein présente les équations qui décrivent la gravité comme une courbure de l’espace et du temps.'], de: ['Allgemeine Relativitätstheorie', 'Albert Einstein stellt die Gleichungen vor, die Schwerkraft als Krümmung von Raum und Zeit beschreiben.'], it: ['Relatività generale', 'Albert Einstein presenta le equazioni che descrivono la gravità come curvatura dello spazio e del tempo.']}],
+  ['ciencia', 'A1928', 0, {pt: ['Descoberta da penicilina', 'Alexander Fleming nota que um fungo mata bactérias. A descoberta leva aos antibióticos modernos.'], en: ['Penicillin is discovered', 'Alexander Fleming notices that a mold kills bacteria. The discovery leads to modern antibiotics.'], es: ['Descubrimiento de la penicilina', 'Alexander Fleming observa que un hongo mata bacterias. El hallazgo lleva a los antibióticos modernos.'], fr: ['Découverte de la pénicilline', 'Alexander Fleming remarque qu’une moisissure tue des bactéries. La découverte mène aux antibiotiques modernes.'], de: ['Entdeckung des Penicillins', 'Alexander Fleming bemerkt, dass ein Schimmelpilz Bakterien tötet. Die Entdeckung führt zu den modernen Antibiotika.'], it: ['Scoperta della penicillina', 'Alexander Fleming nota che una muffa uccide i batteri. La scoperta porta agli antibiotici moderni.']}],
+  ['historia', '1948-12-10', 0, {pt: ['Declaração dos Direitos Humanos', 'A ONU adota a Declaração Universal dos Direitos Humanos em Paris.'], en: ['Declaration of Human Rights', 'The United Nations adopts the Universal Declaration of Human Rights in Paris.'], es: ['Declaración de Derechos Humanos', 'La ONU adopta en París la Declaración Universal de los Derechos Humanos.'], fr: ['Déclaration des droits de l’homme', 'L’ONU adopte à Paris la Déclaration universelle des droits de l’homme.'], de: ['Erklärung der Menschenrechte', 'Die UNO verabschiedet in Paris die Allgemeine Erklärung der Menschenrechte.'], it: ['Dichiarazione dei diritti umani', 'L’ONU adotta a Parigi la Dichiarazione universale dei diritti umani.']}],
+  ['tecnologia', '1957-10-04', 0, {pt: ['Sputnik, o primeiro satélite', 'A União Soviética põe em órbita o primeiro satélite artificial e abre a era espacial.'], en: ['Sputnik, the first satellite', 'The Soviet Union puts the first artificial satellite into orbit and opens the space age.'], es: ['Sputnik, el primer satélite', 'La Unión Soviética pone en órbita el primer satélite artificial y abre la era espacial.'], fr: ['Spoutnik, le premier satellite', 'L’Union soviétique met en orbite le premier satellite artificiel et ouvre l’ère spatiale.'], de: ['Sputnik, der erste Satellit', 'Die Sowjetunion bringt den ersten künstlichen Satelliten in die Umlaufbahn und eröffnet das Raumfahrtzeitalter.'], it: ['Sputnik, il primo satellite', 'L’Unione Sovietica mette in orbita il primo satellite artificiale e apre l’era spaziale.']}],
+  ['historia', '1989-11-09', 0, {pt: ['Queda do Muro de Berlim', 'A Alemanha Oriental abre a fronteira. O país se reunifica menos de um ano depois.'], en: ['Fall of the Berlin Wall', 'East Germany opens its border. The country is reunified less than a year later.'], es: ['Caída del Muro de Berlín', 'Alemania Oriental abre la frontera. El país se reunifica menos de un año después.'], fr: ['Chute du mur de Berlin', 'L’Allemagne de l’Est ouvre sa frontière. Le pays est réunifié moins d’un an plus tard.'], de: ['Fall der Berliner Mauer', 'Die DDR öffnet ihre Grenze. Weniger als ein Jahr später ist das Land wiedervereinigt.'], it: ['Caduta del Muro di Berlino', 'La Germania Est apre il confine. Il Paese si riunifica meno di un anno dopo.']}],
+  ['historia', '1994-04-27', 0, {pt: ['Fim do apartheid', 'A África do Sul faz a primeira eleição com voto de todas as raças, e Nelson Mandela é eleito presidente.'], en: ['End of apartheid', 'South Africa holds its first election open to voters of all races, and Nelson Mandela becomes president.'], es: ['Fin del apartheid', 'Sudáfrica celebra su primera elección con voto de todas las razas, y Nelson Mandela llega a la presidencia.'], fr: ['Fin de l’apartheid', 'L’Afrique du Sud tient sa première élection ouverte à toutes les races, et Nelson Mandela devient président.'], de: ['Ende der Apartheid', 'Südafrika hält die erste Wahl ab, an der alle Bevölkerungsgruppen teilnehmen dürfen. Nelson Mandela wird Präsident.'], it: ['Fine dell’apartheid', 'Il Sudafrica tiene la prima elezione aperta a tutte le etnie, e Nelson Mandela diventa presidente.']}],
+  ['historia', '2020-03-11', 0, {pt: ['Pandemia de covid-19', 'A Organização Mundial da Saúde classifica a covid-19 como pandemia.'], en: ['COVID-19 pandemic', 'The World Health Organization declares COVID-19 a pandemic.'], es: ['Pandemia de covid-19', 'La Organización Mundial de la Salud califica la covid-19 de pandemia.'], fr: ['Pandémie de Covid-19', 'L’Organisation mondiale de la santé qualifie la Covid-19 de pandémie.'], de: ['Covid-19-Pandemie', 'Die Weltgesundheitsorganisation stuft Covid-19 als Pandemie ein.'], it: ['Pandemia di Covid-19', 'L’Organizzazione mondiale della sanità dichiara il Covid-19 una pandemia.']}],
+  ['tecnologia', '2022-11-30', 0, {pt: ['Lançamento do ChatGPT', 'A OpenAI abre o ChatGPT ao público, e a inteligência artificial generativa se populariza.'], en: ['ChatGPT launches', 'OpenAI opens ChatGPT to the public, and generative artificial intelligence goes mainstream.'], es: ['Lanzamiento de ChatGPT', 'OpenAI abre ChatGPT al público, y la inteligencia artificial generativa se populariza.'], fr: ['Lancement de ChatGPT', 'OpenAI ouvre ChatGPT au public, et l’intelligence artificielle générative se démocratise.'], de: ['Start von ChatGPT', 'OpenAI macht ChatGPT öffentlich zugänglich, und generative künstliche Intelligenz wird alltäglich.'], it: ['Lancio di ChatGPT', 'OpenAI apre ChatGPT al pubblico, e l’intelligenza artificiale generativa diventa popolare.']}]
+];
+
 function exampleData(lang) {
   const d = sample(), D = (y, m, x) => ({kind: 'dia', date: `${y}-${pad2(m)}-${pad2(x)}`}), A = year => ({kind: 'ano', year}), P = ago => ({kind: 'atras', ago});
   const icons = {'Fim dos dinossauros': '☄️', 'Apollo 11 pousa na Lua': '🚀', 'Primeiro Rock in Rio': '🎸', 'Formação da Terra': '🌍', 'A dupla hélice do DNA': '🧬'};
@@ -1381,9 +1415,13 @@ function exampleData(lang) {
     d.themes.forEach(t => t.name = x.themes[t.id]);
     d.events.forEach((e, i) => { const [title, summary, content, t] = x.events[i]; Object.assign(e, {title, summary, content, tags: t || []}); });
   }
+  const when = w => typeof w !== 'string' ? null : w[0] === 'A' ? A(+w.slice(1)) : w[0] === 'P' ? P(+w.slice(1)) : {kind: 'dia', date: w};
+  for (const [themeId, a, b, x] of MORE) d.events.push({id: uid(), themeId, ...when(a), end: when(b), title: x[lang][0], summary: x[lang][1], content: '', image: '', tags: []});
   return d;
 }
-const sampleFull = () => normalize(exampleData(LANG));
+/* saíram da linha inicial, mas continuam reconhecidos em linhas já salvas: Brasil 1500, Woodstock e Rock in Rio */
+const RETIRED = [12, 20, 21];
+const sampleFull = () => { const d = exampleData(LANG); d.events = d.events.filter((e, i) => !RETIRED.includes(i)); return normalize(d); };
 
 
 function normWhen(o) {
@@ -1620,7 +1658,7 @@ function merge(d) {
   return n;
 }
 function replaceAll(d, msg, label) {
-  S = d; hidden = new Set(d.hidden); scale = d.scale; fitted = true;
+  S = d; hidden = new Set(d.hidden); scale = d.scale; fitted = true; camPending = false;
   syncTitle(); applyPrefs(); commit(label); render(); closeNow(); markHome(true);
   toast(msg, {label: tr('Desfazer'), fn: undo});
 }
@@ -1679,7 +1717,8 @@ function setPref(k, v) { S.prefs[k] = v; save(); applyPrefs(); render(); }
 const symlog = a => a >= 0 ? -Math.log10(1 + a) : Math.log10(1 - a);
 const toU = T => scale === 'log' ? symlog(NOW - T) : T;
 const fromU = u => scale !== 'log' ? u : NOW - (u <= 0 ? 10 ** -u - 1 : 1 - 10 ** u);
-const vpW = () => el.vp.clientWidth || 800;
+let camW = 800;
+const vpW = () => { const w = el.vp.clientWidth; if (w) camW = w; return camW; };
 const xOf = u => (u - V.u0) * V.k;
 const stepAt = u => Math.abs(fromU(u + .5 / V.k) - fromU(u - .5 / V.k)) || 1e-9;
 
@@ -1862,7 +1901,7 @@ function renderChips() {
   el.chips.innerHTML = S.themes.map(t =>
     `<button class="chip${hidden.has(t.id) ? ' off' : ''}" data-id="${esc(t.id)}" style="--c:${t.color}" aria-pressed="${!hidden.has(t.id)}" title="${tr('Clique para mostrar ou ocultar. Alt + clique mostra só este tema.')}"><i class="marble"></i>${esc(tv(t.name))}<small>${c[t.id] || 0}</small></button>`
   ).join('') + (S.themes.some(t => !hidden.has(t.id)) ? `<button class="link" data-act="hideall">${tr('Ocultar todos')}</button>` : '') + (hidden.size ? `<button class="link" data-act="showall">${tr('Mostrar todos')}</button>` : '') +
-    `<button class="link" data-act="themes">${tr('Editar temas')}</button>`;
+    `<button class="link" data-act="themes">${tr('Editar temas')}</button>` + (S.events.length ? `<button class="link red" data-act="clear">${tr('Limpar linha do tempo')}</button>` : '');
   el.metaCount.textContent = `${plural(S.themes.length, 'tema', 'temas')} · ${plural(S.events.length, 'evento', 'eventos')}`;
 }
 
@@ -1923,6 +1962,7 @@ function render() {
   });
   old.forEach(n => n.remove());
   layout();
+  if (camPending) { camPending = false; restoreCamera(); }
   if (fitted) fit(); else schedule();
 }
 
@@ -2134,12 +2174,23 @@ el.mini.addEventListener('wheel', e => { e.preventDefault(); if (!miniDrag) whee
 
 /* lembra onde a pessoa parou */
 let camTimer = 0;
-function keepCamera() { clearTimeout(camTimer); camTimer = setTimeout(() => lsSet(VIEW_KEY, {scale, fitted, u0: V.u0, span: vpW() / V.k}), 400); }
+const camera = () => ({scale, fitted, u0: V.u0, span: vpW() / V.k});
+let camReady = false, camPending = false;
+function saveCamera() {
+  clearTimeout(camTimer); camTimer = 0;
+  if (!camReady) return;
+  lsSet(VIEW_KEY, {...(camPending ? lsGet(VIEW_KEY) : camera()), y: Math.round(scrollY)});
+}
+function keepCamera() { clearTimeout(camTimer); camTimer = setTimeout(saveCamera, 400); }
 function restoreCamera() {
   const c = lsGet(VIEW_KEY);
   if (!c || c.fitted || c.scale !== scale || !isFinite(c.u0) || !(c.span > 0)) return;
   fitted = false; V.u0 = c.u0; V.k = vpW() / clamp(c.span, ...LIMITS[scale]); clampView();
 }
+/* fechar logo depois de mexer também conta */
+addEventListener('pagehide', saveCamera);
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveCamera(); });
+addEventListener('scroll', keepCamera, {passive: true});
 
 /* visão de abertura: o ícone do site volta para ela, sem tocar nos eventos */
 let HOME = null;
@@ -2733,7 +2784,7 @@ async function openData(origin, refresh) {
       <div class="glabel micro">${tr('Cópias automáticas')}</div>
       <div class="group">${snaps.map(s => `<div class="row"><span class="wide">${esc(stamp(s.at))}<small>${esc(tr(s.reason))} · ${plural(s.n, 'evento', 'eventos')}</small></span><button class="link" data-act="snap" data-id="${s.id}">${tr('Voltar para esta')}</button></div>`).join('') || `<div class="row"><span class="wide" style="font-weight:500;color:var(--ink2)">${tr('Conforme você edita, versões anteriores aparecem aqui.')}</span></div>`}</div>
       <div class="glabel micro">${tr('Recomeçar')}</div>
-      <div class="group"><button class="addrow" data-act="sample">${tr('Carregar exemplo')}</button><button class="addrow" data-act="clear" style="color:var(--red)">${tr('Apagar tudo')}</button></div>
+      <div class="group"><button class="addrow" data-act="sample">${tr('Carregar exemplo')}</button><button class="addrow" data-act="clear" style="color:var(--red)">${tr('Limpar linha do tempo')}</button></div>
     </div>`;
   show(origin);
 }
@@ -2751,9 +2802,10 @@ async function loadSample() {
   replaceAll({...sampleFull(), prefs: S.prefs}, tr('Exemplo carregado'), tr('carregamento do exemplo'));
 }
 async function clearAll() {
-  if (!(await ask({title: tr('Apagar tudo?'), msg: tr('Todos os eventos e temas saem da linha. Uma cópia fica em Dados e backup.'), ok: tr('Apagar'), danger: true}))) return;
+  if (!(await ask({title: tr('Limpar linha do tempo?'), msg: tr('Todos os eventos e temas saem da linha. Uma cópia fica em Dados e backup.'), ok: tr('Apagar'), danger: true}))) return;
   await snapshot(lastJSON, 'Antes de apagar tudo');
-  replaceAll({title: S.title, themes: [{id: uid(), name: tr('Geral'), color: '#2F45C5'}], events: [], hidden: [], scale, prefs: S.prefs}, tr('Tudo apagado'), tr('limpeza de toda a linha do tempo'));
+  const named = !Object.keys(LANGS).some(l => exampleData(l).title === S.title);
+  replaceAll({title: named ? S.title : tr('Minha linha do tempo'), themes: [{id: uid(), name: tr('Geral'), color: '#2F45C5'}], events: [], hidden: [], scale, prefs: S.prefs}, tr('Tudo apagado'), tr('limpeza de toda a linha do tempo'));
 }
 
 function openLook(origin, refresh) {
@@ -2894,7 +2946,7 @@ $('#btnMore').addEventListener('click', e => {
   const b = e.currentTarget;
   menuFrom(b, [
     {t: tr('Aparência'), fn: () => openLook(b)}, {t: tr('Temas'), fn: () => openThemes(b)}, {t: tr('Dados e backup'), fn: () => openData(b)}, {t: tr('Atalhos'), k: '?', fn: () => openKeys(b)}, null,
-    {t: tr('Carregar exemplo'), fn: loadSample}, {t: tr('Apagar tudo'), red: true, fn: clearAll}
+    {t: tr('Carregar exemplo'), fn: loadSample}, {t: tr('Limpar linha do tempo'), red: true, fn: clearAll}
   ], true);
 });
 el.readout.addEventListener('click', e => {
@@ -2922,6 +2974,7 @@ el.chips.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.act === 'themes') return openThemes(b);
+  if (b.dataset.act === 'clear') return clearAll();
   if (b.dataset.act === 'showall') hidden.clear();
   else if (b.dataset.act === 'hideall') { if (tour) endTour(); hidden = new Set(S.themes.map(t => t.id)); }
   else if (e.altKey) return solo(b.dataset.id);
@@ -3422,8 +3475,11 @@ $('#btnLang').addEventListener('click', e => menuFrom(e.currentTarget, [
 applyPrefs(); applyFixed();
 exampleTo(S); if (tvOn) tvMain = tvMainLang();
 save(); showHistory(); syncTitle();
-if (S.prefs.view === 'linha') restoreCamera();
+if (S.prefs.view === 'linha') restoreCamera(); else camPending = true;
 render(); markHome();
+history.scrollRestoration = 'manual';
+{ const c = lsGet(VIEW_KEY); if (c && c.y > 0) scrollTo(0, c.y); }
+camReady = true;
 $('#home').addEventListener('click', goHome);
 if (loadProblem) toast(tr('Parte dos dados salvos estava ilegível. O original foi guardado. Veja as cópias automáticas'), {label: tr('Ver cópias'), fn: () => openData()});
 if (document.fonts) document.fonts.ready.then(() => { widths.clear(); sizeTitle(); if (fitted && !el.stage.hidden) fit(); else schedule(); });
